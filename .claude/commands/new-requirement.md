@@ -1,0 +1,36 @@
+---
+description: New or changed requirement → plain-English test cases (approval) → automation plan (approval) → code (approval) → fixes (approval)
+argument-hint: <requirements/file.md|.docx|.pdf | Jira key like SHOP-431 | short description>
+---
+
+New or changed requirement: **$ARGUMENTS**
+
+Read `.claude/workflow/gated-automation.md` now and follow it exactly. It defines Step 0, Gates 1–4, Build
+and Finish. Below is only what is specific to this command.
+
+## 1. Capture the requirement (before Gate 1)
+- **File path** (`.md`, `.txt`, `.docx`, `.pdf`): read it. For `.docx` use the docx skill; for `.pdf` use the
+  Read tool. If the file is outside `requirements/`, copy its text into `requirements/` (see below).
+- **Jira key** (pattern `[A-Z]+-\d+`): get the cloud ID with `getAccessibleAtlassianResources`, then
+  `getJiraIssue` (summary, description, acceptance criteria, linked issues). Write a snapshot of what you read
+  to `requirements/<KEY>-<slug>.md`, with the date and the Jira URL at the top, so cases trace to the exact
+  text they were written from.
+- **Free text**: save it as `requirements/REQ-<NN>-<slug>.md` (next free number).
+- Requirement ID for the cases: the Jira key, or `REQ-<NN>`.
+- Summarise the requirement for the user in 3–6 bullets. If it is too vague to test (no expected
+  behaviour stated), ask the user to clarify before going on.
+
+If a snapshot for this requirement already exists, this is a **changed requirement**. Show the user a short
+"what changed" between the old snapshot and the new text, then overwrite the snapshot (git keeps the old
+one in the index for comparison).
+
+## 2. Draft the cases → Gate 1
+Run Step 0, then launch the `test-case-writer` agent with: the requirement file path, the requirement ID,
+the feature area if obvious, and (for a changed requirement) the "what changed" summary. Then run
+**Gate 1** with its change summary. Cases marked Needs-update go through Gate 1 like new ones.
+
+## 3. Automate → Gates 2, 3, 4 → Finish
+Automate only the cases approved at Gate 1 in this run (new ones, and re-approved Needs-update ones whose
+tests must change). Follow Gate 2, Build, Gate 3, Gate 4 and Finish from the workflow file.
+
+For approved retirements (Deprecated cases), include deleting their tests in the Gate 2 plan.

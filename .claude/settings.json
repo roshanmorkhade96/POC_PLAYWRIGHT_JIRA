@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/require-approved-cases.mjs\"",
+            "timeout": 20,
+            "statusMessage": "Checking test-case approval gates"
+          }
+        ]
+      }
+    ]
+  }
+}

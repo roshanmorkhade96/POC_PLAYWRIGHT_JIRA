@@ -1,0 +1,25 @@
+{
+  "name": "playwright-pom-agents",
+  "version": "1.0.0",
+  "description": "Playwright + TypeScript POM framework with planner/generator/healer agents",
+  "scripts": {
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=chromium",
+    "test:headed": "playwright test --project=chromium --headed",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit",
+    "agents:init": "playwright init-agents --loop=claude --project chromium",
+    "cases:check": "node scripts/check-cases.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "dotenv": "^18.0.10",
+    "typescript": "^7.0.2"
+  }
+}

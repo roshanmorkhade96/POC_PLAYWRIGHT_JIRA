@@ -1,0 +1,56 @@
+# Cart
+
+**Feature:** Adding products to the cart and managing it.
+**Spec file:** `tests/cart/cart.spec.ts`
+**Starting point for every case unless stated:** Logged in as the standard user, on the Products page, with an empty cart.
+
+---
+
+### CART-01 — Adding products updates the cart count
+- **Status:** Automated
+- **Priority:** High
+- **Requirement:** —
+- **Automated in:** tests/cart/cart.spec.ts
+- **Approved:** baseline (existing test), 2026-12-04
+
+**Steps:**
+1. Click "Add to cart" on "Sauce Labs Backpack".
+2. Click "Add to cart" on "Sauce Labs Bike Light".
+
+**Expected:**
+- The cart icon in the header shows the number 2.
+
+---
+
+### CART-02 — Added products are listed in the cart
+- **Status:** Automated
+- **Priority:** High
+- **Requirement:** —
+- **Automated in:** tests/cart/cart.spec.ts
+- **Approved:** baseline (existing test), 2026-12-04
+
+**Steps:**
+1. Add "Sauce Labs Backpack" and "Sauce Labs Onesie" to the cart.
+2. Click the cart icon.
+
+**Expected:**
+- The cart page opens.
+- It lists exactly "Sauce Labs Backpack" and "Sauce Labs Onesie", in that order.
+
+---
+
+### CART-03 — Removing a product from the cart
+- **Status:** Automated
+- **Priority:** High
+- **Requirement:** —
+- **Automated in:** tests/cart/cart.spec.ts
+- **Approved:** baseline (existing test), 2026-12-04
+
+**Steps:**
+1. Add "Sauce Labs Backpack" and "Sauce Labs Bike Light" to the cart.
+2. Open the cart.
+3. Click "Remove" next to "Sauce Labs Backpack".
+
+**Expected:**
+- Only "Sauce Labs Bike Light" is left in the cart.
+- The cart icon shows 1.

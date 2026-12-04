@@ -1,0 +1,43 @@
+# Playwright + TypeScript (POM) with agentic test workflow
+
+App under test: https://www.saucedemo.com (configurable via `BASE_URL` in `.env`).
+
+## Layout
+- `src/pages/` — page objects (extend `BasePage`); shared widgets in `src/pages/components/`.
+- `src/fixtures/index.ts` — extends `test` with one fixture per page object, plus `loggedIn`.
+- `src/data/` — users, products, customer data.
+- `tests/` — specs grouped by feature; `tests/seed.spec.ts` is the agents' starting state.
+- `test-cases/` — **source of truth**: plain-English test cases with ID + status (Draft / Approved / Automated /
+  Needs-update / Deprecated). Format in `test-cases/README.md`.
+- `requirements/` — requirement snapshots (docs, Jira issues) the cases were written from.
+- `.claude/agents/` — test-case-writer + Playwright planner / generator / healer (MCP server in `.mcp.json`).
+- `.claude/workflow/gated-automation.md` — the approval gates every command follows.
+- `.claude/hooks/require-approved-cases.mjs` — enforces the gates (wired in `.claude/settings.json`).
+
+## Rules for specs and page objects
+- Specs import `test`, `expect` from `@fixtures` only. No raw selectors, no `new XxxPage(page)` in specs.
+- Locators are `readonly Locator` properties built in the page object's constructor.
+- Locator priority: `getByTestId` (app uses `data-test`) > `getByRole` > `getByText`. No XPath, no CSS chains.
+- Page objects expose actions; specs own assertions. `expectLoaded()` (URL check) is the only built-in assertion.
+- No `waitForTimeout`, no `networkidle`. Rely on web-first assertions and auto-waiting.
+- Each test is independent: start from `loggedIn` or `loginPage.goto()`.
+- New page object → add a fixture for it in `src/fixtures/index.ts`.
+- Every test title starts with its case ID (`'SORT-03 ...'`), and that case must be `Approved` or `Automated`.
+
+## Approval rules (enforced by the hook)
+- Nothing is automated until its plain-English case is **Approved** by a person (Gate 1).
+- Agents never approve, retire or delete cases; any change into Approved / Automated / Deprecated asks the user.
+- Changing or removing an **existing** locator in `src/pages/**` asks the user; adding new ones does not.
+- The healer only proposes fixes; the main thread applies them after approval.
+- The git index is the last approved state: review with `git diff`, accept with `git add`. Never commit
+  unless asked.
+
+## Commands
+- `npm test` — all tests, all browsers · `npm run test:chromium` · `npm run test:ui` · `npm run report`
+- `npm run typecheck` — must pass before finishing any change.
+- `npm run cases:check` — every test maps to an approved case; lists cases awaiting automation.
+
+## Agentic workflow (gated)
+- `/new-requirement <file | Jira key | text>` — requirement → cases (Gate 1) → plan (Gate 2) → code diff (Gate 3) → fixes (Gate 4).
+- `/agentic-test <feature>` — same gates, cases come from exploring the live app.
+- `/heal-tests [spec | case ID]` — diagnose failures; each fix applied only after approval.
