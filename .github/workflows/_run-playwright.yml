@@ -67,14 +67,16 @@ jobs:
           cache: npm
       - run: npm ci
 
-      - name: Install browser
+      # Chromium is always needed: the `setup` project (sign in once, tests/auth.setup.ts) runs before
+      # every browser project and uses Playwright's default browser, Chromium.
+      - name: Install browsers
         run: |
           case "$PROJECT" in
-            firefox) browser=firefox ;;
-            webkit) browser=webkit ;;
-            *) browser=chromium ;; # chromium, mobile-chrome
+            firefox) browsers="chromium firefox" ;;
+            webkit) browsers="chromium webkit" ;;
+            *) browsers="chromium" ;; # chromium, mobile-chrome
           esac
-          npx playwright install --with-deps "$browser"
+          npx playwright install --with-deps $browsers
 
       - name: Run tests (${{ matrix.project }})
         shell: bash

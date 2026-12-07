@@ -53,8 +53,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Chromium is always needed: the `setup` project (tests/auth.setup.ts) runs first and uses it.
       - name: Install ${{ matrix.browser }}
-        run: npx playwright install --with-deps ${{ matrix.browser }}
+        run: npx playwright install --with-deps chromium ${{ matrix.browser }}
       - name: Run tests (${{ matrix.project }})
         run: npx playwright test --project=${{ matrix.project }}
       - name: Upload reports
