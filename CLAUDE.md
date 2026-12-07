@@ -12,7 +12,10 @@ App under test: https://www.saucedemo.com (configurable via `BASE_URL` in `.env`
 - `requirements/` — requirement snapshots (docs, Jira issues) the cases were written from.
 - `.claude/agents/` — test-case-writer + Playwright planner / generator / healer (MCP server in `.mcp.json`).
 - `.claude/workflow/gated-automation.md` — the approval gates every command follows.
-- `.claude/hooks/require-approved-cases.mjs` — enforces the gates (wired in `.claude/settings.json`).
+- `.claude/hooks/require-approved-cases.mjs` — enforces the gates on file edits; `guard-shell-writes.mjs` asks
+  before shell commands that may change `tests/`, `test-cases/` or `src/pages/` (both wired in `.claude/settings.json`).
+  Change guarded files with Edit/Write, not shell commands.
+- `.githooks/pre-commit` + `.github/workflows/quality-gates.yml` — typecheck + cases:check for every contributor.
 
 ## Rules for specs and page objects
 - Specs import `test`, `expect` from `@fixtures` only. No raw selectors, no `new XxxPage(page)` in specs.

@@ -10,7 +10,8 @@
     "report": "playwright show-report",
     "typecheck": "tsc --noEmit",
     "agents:init": "playwright init-agents --loop=claude --project chromium",
-    "cases:check": "node scripts/check-cases.mjs"
+    "cases:check": "node scripts/check-cases.mjs",
+    "prepare": "git config core.hooksPath .githooks"
   },
   "keywords": [],
   "author": "",

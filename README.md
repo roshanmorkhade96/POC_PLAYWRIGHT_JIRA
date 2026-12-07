@@ -26,8 +26,10 @@ scripts/            cases:check + the shared case-catalog parser
 .claude/agents/     test-case-writer, playwright-test-planner / -generator / -healer
 .claude/commands/   /new-requirement, /agentic-test, /heal-tests
 .claude/workflow/   gated-automation.md: the approval gates
-.claude/hooks/      require-approved-cases.mjs: enforces the gates (see .claude/settings.json)
-.mcp.json           Playwright test MCP server used by the agents
+.claude/hooks/      require-approved-cases.mjs + guard-shell-writes.mjs: enforce the gates (see .claude/settings.json)
+.githooks/          pre-commit: typecheck + cases:check for every contributor (enabled by `npm install`)
+.github/workflows/  quality-gates.yml: the same checks in CI
+.mcp.json           Playwright test MCP server used by the agents (started with `node`, works on any OS)
 ```
 
 ## A spec looks like this
@@ -77,9 +79,17 @@ Each run stops for you at:
 - It asks you before any case is approved, retired or deleted.
 - It asks you before any existing locator in `src/pages/**` changes.
 
+`.claude/hooks/guard-shell-writes.mjs` covers shell commands (Bash / PowerShell): it asks you before any command
+that may change `tests/`, `test-cases/` or `src/pages/` (redirects, `sed -i`, `Set-Content`, `cp`/`mv`/`rm`,
+`git checkout`/`restore`, inline scripts), so agents cannot get around the file-edit hook.
+
+Those hooks only govern Claude. For people, `npm install` enables `.githooks/pre-commit` (typecheck +
+cases:check before every commit), and `.github/workflows/quality-gates.yml` runs the same checks on every
+push to `main` and every pull request.
+
 The git index is the "last approved" baseline: accepting a gate runs `git add`. Nothing is committed unless you ask.
 
-After upgrading Playwright, `npm run agents:init` regenerates the three `playwright-test-*` agent files. Afterwards, re-apply the repository sections at the end of each file: "Page Object Model", "Approval gates" (generator), "Propose-only mode" (healer), and "Project conventions" (planner). Also remove `Edit, MultiEdit, Write` from the healer's `tools:` line. `test-case-writer.md` is not touched by the upgrade.
+After upgrading Playwright, `npm run agents:init` regenerates the three `playwright-test-*` agent files. Afterwards, re-apply the repository sections at the end of each file: "Page Object Model", "Approval gates" (generator), "Propose-only mode" (healer), and "Project conventions" (planner). Also remove `Edit, MultiEdit, Write` from the healer's `tools:` line. `test-case-writer.md` is not touched by the upgrade. If it rewrites `.mcp.json` to use `npx`, restore the `node node_modules/@playwright/test/cli.js run-test-mcp-server` form (plain `npx` cannot be started by Claude Code on Windows; `cmd /c npx` only works on Windows).
 
 ## Scripts
 | Script | What it does |

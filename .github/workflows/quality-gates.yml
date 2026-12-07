@@ -1,0 +1,24 @@
+name: Quality gates
+
+# Enforces the approval rules for every contributor, not only for Claude:
+# the code must typecheck and every test must map to an Approved/Automated case.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Every test maps to an approved case
+        run: npm run cases:check
