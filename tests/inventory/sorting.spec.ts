@@ -1,11 +1,11 @@
 import { test, expect } from '@fixtures';
-import { products } from '@data/checkout';
 import { users } from '@data/users';
 import {
   catalog,
   defaultSort,
   expectedOrder,
   pricesFor,
+  products,
   sortLabels,
   tiedPrice,
   tiedProducts,
@@ -83,13 +83,15 @@ test.describe('Product sorting', () => {
       await loggedIn.sortBy('lohi');
       await expectOrder(loggedIn, 'lohi');
 
-      const labels = await loggedIn.itemPrices.allTextContents();
-      expect(labels).toEqual(['$7.99', '$9.99', '$15.99', '$15.99', '$29.99', '$49.99']);
-      // Sorting the labels as strings would put "$15.99" before "$7.99"; the app must not do that.
+      const labels = ['$7.99', '$9.99', '$15.99', '$15.99', '$29.99', '$49.99'];
+      await expect(loggedIn.itemPrices).toHaveText(labels);
+      // Sorting the labels as strings would put "$15.99" before "$7.99", so the order above proves a numeric sort.
       expect(labels).not.toEqual([...labels].sort());
     });
 
-    test('SORT-06 names sort with the "Test.allTheThings()" item after every "Sauce Labs" item', async ({ loggedIn }) => {
+    test('SORT-06 names sort with the "Test.allTheThings()" item after every "Sauce Labs" item', async ({
+      loggedIn,
+    }) => {
       await loggedIn.sortBy('za');
       await expect(loggedIn.itemNames.first()).toHaveText(products.redTShirt);
 
@@ -191,18 +193,16 @@ test.describe('Product sorting', () => {
       await expect(inventoryPage.sortSelect).toBeHidden();
     });
 
-    test('SORT-13 problem_user: sorting should reorder the list (known app defect)', async ({
-      loginPage,
-      inventoryPage,
-    }) => {
-      test.fail(true, 'Swag Labs seeds a defect for problem_user: the sort dropdown does not reorder products.');
-      await loginPage.goto();
-      await loginPage.loginAs(users.problem);
-      await inventoryPage.expectLoaded();
+    test.describe('as problem_user', () => {
+      test.use({ user: users.problem });
 
-      await inventoryPage.sortBy('za');
+      test('SORT-13 problem_user: sorting should reorder the list (known app defect)', async ({ loggedIn }) => {
+        test.fail(true, 'Swag Labs seeds a defect for problem_user: the sort dropdown does not reorder products.');
 
-      await expect(inventoryPage.itemNames).toHaveText([...expectedOrder.za], { timeout: 3_000 });
+        await loggedIn.sortBy('za');
+
+        await expect(loggedIn.itemNames).toHaveText([...expectedOrder.za], { timeout: 3_000 });
+      });
     });
   });
 });

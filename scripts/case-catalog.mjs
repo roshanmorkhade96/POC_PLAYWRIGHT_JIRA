@@ -15,7 +15,7 @@ const FIELD = /^\s*-\s*\*\*([A-Za-z ]+):\*\*\s*(.*?)\s*$/;
 
 /**
  * Parse one markdown file's text into cases.
- * @returns {{id:string,title:string,status:string|null,automatedIn:string|null,line:number}[]}
+ * @returns {{id:string,title:string,status:string|null,priority:string|null,requirement:string|null,automatedIn:string|null,line:number}[]}
  */
 export function parseCases(text) {
   const cases = [];
@@ -23,7 +23,15 @@ export function parseCases(text) {
   text.split(/\r?\n/).forEach((raw, i) => {
     const heading = raw.match(HEADING);
     if (heading) {
-      current = { id: heading[1], title: heading[2], status: null, automatedIn: null, line: i + 1 };
+      current = {
+        id: heading[1],
+        title: heading[2],
+        status: null,
+        priority: null,
+        requirement: null,
+        automatedIn: null,
+        line: i + 1,
+      };
       cases.push(current);
       return;
     }
@@ -34,8 +42,11 @@ export function parseCases(text) {
     const field = current && raw.match(FIELD);
     if (!field) return;
     const [, key, value] = field;
+    const empty = value === '—' || value === '-' || value === '';
     if (key === 'Status') current.status = value;
-    if (key === 'Automated in') current.automatedIn = value === '—' || value === '-' ? null : value;
+    if (key === 'Priority') current.priority = empty ? null : value;
+    if (key === 'Requirement') current.requirement = empty ? null : value;
+    if (key === 'Automated in') current.automatedIn = empty ? null : value;
   });
   return cases;
 }

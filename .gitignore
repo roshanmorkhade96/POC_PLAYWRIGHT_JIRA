@@ -6,3 +6,6 @@ playwright/.cache/
 .auth/
 .env
 .playwright-mcp/
+.env.*
+!.env.example
+reports/

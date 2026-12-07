@@ -1,5 +1,6 @@
 import { test, expect } from '@fixtures';
-import { customer, products } from '@data/checkout';
+import { customer } from '@data/checkout';
+import { products } from '@data/products';
 
 test.describe('Checkout', () => {
   test.beforeEach(async ({ loggedIn, cartPage }) => {
@@ -9,7 +10,11 @@ test.describe('Checkout', () => {
     await cartPage.checkout();
   });
 
-  test('CHK-01 completes an order end to end', async ({ checkoutInfoPage, checkoutOverviewPage, checkoutCompletePage }) => {
+  test('CHK-01 completes an order end to end', async ({
+    checkoutInfoPage,
+    checkoutOverviewPage,
+    checkoutCompletePage,
+  }) => {
     await checkoutInfoPage.submit(customer);
 
     await checkoutOverviewPage.expectLoaded();

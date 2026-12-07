@@ -6,18 +6,22 @@ End-to-end test framework using the **Page Object Model** and Playwright's **Tes
 ## Setup
 ```bash
 npm install
-npx playwright install chromium firefox
+npx playwright install chromium firefox webkit
 cp .env.example .env        # adjust BASE_URL / credentials if needed
+# other environments: create .env.qa, .env.staging ... and run with TEST_ENV=qa npm test
 npm test
 ```
 
 ## Structure
 ```
 src/
-  pages/            BasePage, LoginPage, InventoryPage, CartPage, CheckoutPage (+ components/Header)
-  fixtures/         test.extend(...) — page objects injected as fixtures, plus `loggedIn`
+  pages/            BasePage, LoginPage, InventoryPage, ProductDetailsPage, CartPage,
+                    CheckoutInfo/Overview/CompletePage (+ components/Header)
+  fixtures/         test.extend(...) — page objects as fixtures, `loggedIn`, and the `user` option
   data/             users, products, customer info
+  utils/            shared helpers (money parsing)
 tests/
+  auth.setup.ts     `setup` project: signs in once per user, saves sessions to .auth/ for `loggedIn`
   seed.spec.ts      starting state for the agents
   auth/ inventory/ cart/ checkout/
 test-cases/         plain-English test cases (source of truth), one file per feature
@@ -35,7 +39,7 @@ scripts/            cases:check + the shared case-catalog parser
 ## A spec looks like this
 ```ts
 import { test, expect } from '@fixtures';
-import { products } from '@data/checkout';
+import { products } from '@data/products';
 
 test('adding items updates the cart badge', async ({ loggedIn }) => {
   await loggedIn.addToCart(products.backpack);
@@ -94,8 +98,15 @@ After upgrading Playwright, `npm run agents:init` regenerates the three `playwri
 ## Scripts
 | Script | What it does |
 |---|---|
-| `npm test` | all tests, Chromium + Firefox |
+| `npm test` | all tests: Chromium, Firefox, WebKit, mobile Chrome (Pixel 7) |
 | `npm run test:chromium` / `test:headed` / `test:ui` | narrower / visible / UI mode |
+| `npm run test:smoke` | High-priority cases only, Chromium |
+| `npm run test:priority -- High,Medium [options]` | tests whose case has that priority (read from `test-cases/`) |
 | `npm run report` | open last HTML report |
 | `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` | oxlint (type-aware) + CLAUDE.md rules: no raw selectors / `new XxxPage` in specs, no CSS/XPath in page objects, no `waitForTimeout` / `networkidle`, every promise awaited |
+| `npm run format` / `format:check` | Prettier |
 | `npm run cases:check` | every test maps to an approved case; lists cases still awaiting automation |
+
+Every run also writes `reports/junit.xml` and `reports/traceability.md` (requirement → case → test → result per browser).
+Lint uses oxlint, not ESLint: typescript-eslint does not support TypeScript 7, which this project uses.

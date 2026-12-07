@@ -1,5 +1,5 @@
 import { test, expect } from '@fixtures';
-import { products } from '@data/checkout';
+import { products } from '@data/products';
 
 test.describe('Cart', () => {
   test('CART-01 adding items updates the cart badge', async ({ loggedIn }) => {
