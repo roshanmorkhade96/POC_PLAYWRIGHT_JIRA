@@ -45,6 +45,8 @@ App under test: https://www.saucedemo.com (configurable via `BASE_URL` in `.env`
 - Reports: `reports/traceability.md` (requirement → case → test → result) and `reports/junit.xml` after every run.
 - Environments: `TEST_ENV=qa` reads `.env.qa` before `.env`.
 - `npm run cases:check` — every test maps to an approved case; lists cases awaiting automation.
+- CI (`.github/workflows/`): `quality-gates.yml` runs only the gates on push/PR (its e2e job runs only when
+  started manually); manual `runSmokeSuite`, `runByFeature`, `runspecifictest`, `cron-release-checker`. All runners call the reusable `_run-playwright.yml`.
 
 ## Agentic workflow (gated)
 - `/new-requirement <file | Jira key | text>` — requirement → cases (Gate 1) → plan (Gate 2) → code diff (Gate 3) → fixes (Gate 4).
