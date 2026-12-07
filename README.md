@@ -32,7 +32,7 @@ scripts/            cases:check + the shared case-catalog parser
 .claude/workflow/   gated-automation.md: the approval gates
 .claude/hooks/      require-approved-cases.mjs + guard-shell-writes.mjs: enforce the gates (see .claude/settings.json)
 .githooks/          pre-commit: typecheck + cases:check for every contributor (enabled by `npm install`)
-.github/workflows/  quality-gates.yml: the same checks in CI
+.github/workflows/  quality-gates.yml (checks in CI) + on-demand / nightly runners (see "CI workflows")
 .mcp.json           Playwright test MCP server used by the agents (started with `node`, works on any OS)
 ```
 
@@ -90,6 +90,20 @@ that may change `tests/`, `test-cases/` or `src/pages/` (redirects, `sed -i`, `S
 Those hooks only govern Claude. For people, `npm install` enables `.githooks/pre-commit` (typecheck +
 cases:check before every commit), and `.github/workflows/quality-gates.yml` runs the same checks on every
 push to `main` and every pull request.
+
+### CI workflows
+
+| Workflow | Trigger | What it runs |
+|---|---|---|
+| `quality-gates.yml` | push to `main`, every PR | typecheck, lint, format, cases:check, then all 4 browser projects |
+| `runSmokeSuite.yml` | manual | cases by priority (default `High`) on a chosen project, or `all` |
+| `runByFeature.yml` | manual | one feature folder: `auth`, `cart`, `checkout` or `inventory` |
+| `runspecifictest.yml` | manual | by case IDs (`SORT-03, CART-01`), spec file(s), or a title pattern |
+| `cron-release-checker.yml` | nightly 01:30 UTC, manual | full regression on all 4 browser projects |
+
+The manual workflows (Actions tab → **Run workflow**) also take an optional `base_url` and `test_env`. All of
+them call `_run-playwright.yml`, which runs one job per browser project, uploads the HTML report, JUnit XML
+and traceability report, and adds the traceability report to the run summary.
 
 The git index is the "last approved" baseline: accepting a gate runs `git add`. Nothing is committed unless you ask.
 
