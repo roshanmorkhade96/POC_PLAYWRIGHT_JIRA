@@ -11,6 +11,17 @@
             "statusMessage": "Checking test-case approval gates"
           }
         ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/guard-shell-writes.mjs",
+            "timeout": 10,
+            "statusMessage": "Checking shell command against approval gates"
+          }
+        ]
       }
     ]
   }

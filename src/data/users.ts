@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import '../config/env';
 
 export interface User {
   username: string;
@@ -13,3 +13,6 @@ export const users = {
   problem: { username: 'problem_user', password },
   invalid: { username: 'not_a_user', password: 'wrong_password' },
 } satisfies Record<string, User>;
+
+/** Users who can sign in; the `setup` project saves a session for each so `loggedIn` can skip the login form. */
+export const sessionUsers: readonly User[] = [users.standard, users.problem];

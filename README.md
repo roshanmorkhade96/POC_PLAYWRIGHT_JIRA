@@ -6,18 +6,22 @@ End-to-end test framework using the **Page Object Model** and Playwright's **Tes
 ## Setup
 ```bash
 npm install
-npx playwright install chromium firefox
+npx playwright install chromium firefox webkit
 cp .env.example .env        # adjust BASE_URL / credentials if needed
+# other environments: create .env.qa, .env.staging ... and run with TEST_ENV=qa npm test
 npm test
 ```
 
 ## Structure
 ```
 src/
-  pages/            BasePage, LoginPage, InventoryPage, CartPage, CheckoutPage (+ components/Header)
-  fixtures/         test.extend(...) — page objects injected as fixtures, plus `loggedIn`
+  pages/            BasePage, LoginPage, InventoryPage, ProductDetailsPage, CartPage,
+                    CheckoutInfo/Overview/CompletePage (+ components/Header)
+  fixtures/         test.extend(...) — page objects as fixtures, `loggedIn`, and the `user` option
   data/             users, products, customer info
+  utils/            shared helpers (money parsing)
 tests/
+  auth.setup.ts     `setup` project: signs in once per user, saves sessions to .auth/ for `loggedIn`
   seed.spec.ts      starting state for the agents
   auth/ inventory/ cart/ checkout/
 test-cases/         plain-English test cases (source of truth), one file per feature
@@ -26,14 +30,16 @@ scripts/            cases:check + the shared case-catalog parser
 .claude/agents/     test-case-writer, playwright-test-planner / -generator / -healer
 .claude/commands/   /new-requirement, /agentic-test, /heal-tests
 .claude/workflow/   gated-automation.md: the approval gates
-.claude/hooks/      require-approved-cases.mjs: enforces the gates (see .claude/settings.json)
-.mcp.json           Playwright test MCP server used by the agents
+.claude/hooks/      require-approved-cases.mjs + guard-shell-writes.mjs: enforce the gates (see .claude/settings.json)
+.githooks/          pre-commit: typecheck + cases:check for every contributor (enabled by `npm install`)
+.github/workflows/  quality-gates.yml: the same checks in CI
+.mcp.json           Playwright test MCP server used by the agents (started with `node`, works on any OS)
 ```
 
 ## A spec looks like this
 ```ts
 import { test, expect } from '@fixtures';
-import { products } from '@data/checkout';
+import { products } from '@data/products';
 
 test('adding items updates the cart badge', async ({ loggedIn }) => {
   await loggedIn.addToCart(products.backpack);
@@ -77,15 +83,30 @@ Each run stops for you at:
 - It asks you before any case is approved, retired or deleted.
 - It asks you before any existing locator in `src/pages/**` changes.
 
+`.claude/hooks/guard-shell-writes.mjs` covers shell commands (Bash / PowerShell): it asks you before any command
+that may change `tests/`, `test-cases/` or `src/pages/` (redirects, `sed -i`, `Set-Content`, `cp`/`mv`/`rm`,
+`git checkout`/`restore`, inline scripts), so agents cannot get around the file-edit hook.
+
+Those hooks only govern Claude. For people, `npm install` enables `.githooks/pre-commit` (typecheck +
+cases:check before every commit), and `.github/workflows/quality-gates.yml` runs the same checks on every
+push to `main` and every pull request.
+
 The git index is the "last approved" baseline: accepting a gate runs `git add`. Nothing is committed unless you ask.
 
-After upgrading Playwright, `npm run agents:init` regenerates the three `playwright-test-*` agent files. Afterwards, re-apply the repository sections at the end of each file: "Page Object Model", "Approval gates" (generator), "Propose-only mode" (healer), and "Project conventions" (planner). Also remove `Edit, MultiEdit, Write` from the healer's `tools:` line. `test-case-writer.md` is not touched by the upgrade.
+After upgrading Playwright, `npm run agents:init` regenerates the three `playwright-test-*` agent files. Afterwards, re-apply the repository sections at the end of each file: "Page Object Model", "Approval gates" (generator), "Propose-only mode" (healer), and "Project conventions" (planner). Also remove `Edit, MultiEdit, Write` from the healer's `tools:` line. `test-case-writer.md` is not touched by the upgrade. If it rewrites `.mcp.json` to use `npx`, restore the `node node_modules/@playwright/test/cli.js run-test-mcp-server` form (plain `npx` cannot be started by Claude Code on Windows; `cmd /c npx` only works on Windows).
 
 ## Scripts
 | Script | What it does |
 |---|---|
-| `npm test` | all tests, Chromium + Firefox |
+| `npm test` | all tests: Chromium, Firefox, WebKit, mobile Chrome (Pixel 7) |
 | `npm run test:chromium` / `test:headed` / `test:ui` | narrower / visible / UI mode |
+| `npm run test:smoke` | High-priority cases only, Chromium |
+| `npm run test:priority -- High,Medium [options]` | tests whose case has that priority (read from `test-cases/`) |
 | `npm run report` | open last HTML report |
 | `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` | oxlint (type-aware) + CLAUDE.md rules: no raw selectors / `new XxxPage` in specs, no CSS/XPath in page objects, no `waitForTimeout` / `networkidle`, every promise awaited |
+| `npm run format` / `format:check` | Prettier |
 | `npm run cases:check` | every test maps to an approved case; lists cases still awaiting automation |
+
+Every run also writes `reports/junit.xml` and `reports/traceability.md` (requirement → case → test → result per browser).
+Lint uses oxlint, not ESLint: typescript-eslint does not support TypeScript 7, which this project uses.

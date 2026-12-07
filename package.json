@@ -10,7 +10,13 @@
     "report": "playwright show-report",
     "typecheck": "tsc --noEmit",
     "agents:init": "playwright init-agents --loop=claude --project chromium",
-    "cases:check": "node scripts/check-cases.mjs"
+    "cases:check": "node scripts/check-cases.mjs",
+    "prepare": "git config core.hooksPath .githooks",
+    "lint": "oxlint --type-aware --deny-warnings",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:priority": "node scripts/run-by-priority.mjs",
+    "test:smoke": "node scripts/run-by-priority.mjs High --project=chromium"
   },
   "keywords": [],
   "author": "",
@@ -20,6 +26,10 @@
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "dotenv": "^18.0.10",
+    "eslint-plugin-playwright": "^2.12.2",
+    "oxlint": "^1.96.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "prettier": "^3.10.2",
     "typescript": "^7.0.2"
   }
 }

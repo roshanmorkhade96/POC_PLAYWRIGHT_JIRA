@@ -19,8 +19,9 @@ export abstract class BasePage {
     await this.page.goto(this.path);
   }
 
+  /** URL ends with this page's path, optionally followed by a query string (e.g. `?id=4`). */
   async expectLoaded(): Promise<void> {
-    await expect(this.page).toHaveURL(new RegExp(`${this.escape(this.path)}$`));
+    await expect(this.page).toHaveURL(new RegExp(`${this.escape(this.path)}(\\?.*)?$`));
   }
 
   private escape(s: string): string {

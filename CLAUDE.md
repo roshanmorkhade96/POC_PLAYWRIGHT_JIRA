@@ -4,7 +4,10 @@ App under test: https://www.saucedemo.com (configurable via `BASE_URL` in `.env`
 
 ## Layout
 - `src/pages/` — page objects (extend `BasePage`); shared widgets in `src/pages/components/`.
-- `src/fixtures/index.ts` — extends `test` with one fixture per page object, plus `loggedIn`.
+- `src/fixtures/index.ts` — extends `test` with one fixture per page object, plus `loggedIn` and the `user`
+  option (`test.use({ user: users.problem })`). `loggedIn` re-uses sessions saved by `tests/auth.setup.ts`
+  (the `setup` project) and falls back to the login form when none is saved or it is about to expire.
+- `src/utils/` — shared helpers (e.g. `parseMoney`).
 - `src/data/` — users, products, customer data.
 - `tests/` — specs grouped by feature; `tests/seed.spec.ts` is the agents' starting state.
 - `test-cases/` — **source of truth**: plain-English test cases with ID + status (Draft / Approved / Automated /
@@ -12,7 +15,10 @@ App under test: https://www.saucedemo.com (configurable via `BASE_URL` in `.env`
 - `requirements/` — requirement snapshots (docs, Jira issues) the cases were written from.
 - `.claude/agents/` — test-case-writer + Playwright planner / generator / healer (MCP server in `.mcp.json`).
 - `.claude/workflow/gated-automation.md` — the approval gates every command follows.
-- `.claude/hooks/require-approved-cases.mjs` — enforces the gates (wired in `.claude/settings.json`).
+- `.claude/hooks/require-approved-cases.mjs` — enforces the gates on file edits; `guard-shell-writes.mjs` asks
+  before shell commands that may change `tests/`, `test-cases/` or `src/pages/` (both wired in `.claude/settings.json`).
+  Change guarded files with Edit/Write, not shell commands.
+- `.githooks/pre-commit` + `.github/workflows/quality-gates.yml` — typecheck + cases:check for every contributor.
 
 ## Rules for specs and page objects
 - Specs import `test`, `expect` from `@fixtures` only. No raw selectors, no `new XxxPage(page)` in specs.
@@ -34,7 +40,10 @@ App under test: https://www.saucedemo.com (configurable via `BASE_URL` in `.env`
 
 ## Commands
 - `npm test` — all tests, all browsers · `npm run test:chromium` · `npm run test:ui` · `npm run report`
-- `npm run typecheck` — must pass before finishing any change.
+- `npm run typecheck` and `npm run lint` — must pass before finishing any change (`npm run format` fixes formatting).
+- `npm run test:smoke` (High-priority cases, Chromium) · `npm run test:priority -- High,Medium`.
+- Reports: `reports/traceability.md` (requirement → case → test → result) and `reports/junit.xml` after every run.
+- Environments: `TEST_ENV=qa` reads `.env.qa` before `.env`.
 - `npm run cases:check` — every test maps to an approved case; lists cases awaiting automation.
 
 ## Agentic workflow (gated)

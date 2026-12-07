@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { BasePage } from './BasePage';
 import { HeaderComponent } from './components/HeaderComponent';
 import type { SortOption } from '@data/products';
+import { parseMoney } from '@utils/money';
 
 export type { SortOption } from '@data/products';
 
@@ -76,7 +77,7 @@ export class InventoryPage extends BasePage {
 
   async getPrices(): Promise<number[]> {
     const raw = await this.itemPrices.allTextContents();
-    return raw.map(InventoryPage.parsePrice);
+    return raw.map(parseMoney);
   }
 
   /** Name, description and price of every card, in the order they are displayed. */
@@ -88,15 +89,10 @@ export class InventoryPage extends BasePage {
         return {
           name: (await card.getByTestId('inventory-item-name').textContent())?.trim() ?? '',
           description: (await card.getByTestId('inventory-item-desc').textContent())?.trim() ?? '',
-          price: InventoryPage.parsePrice(priceText),
+          price: parseMoney(priceText),
           priceText,
         };
       }),
     );
-  }
-
-  /** "$15.99" -> 15.99. Returns NaN for anything that is not a price. */
-  static parsePrice(text: string): number {
-    return Number(text.replace('$', '').trim());
   }
 }

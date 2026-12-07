@@ -16,7 +16,11 @@ import { pathToFileURL } from 'node:url';
 const decide = (decision, reason) => {
   process.stdout.write(
     JSON.stringify({
-      hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: decision, permissionDecisionReason: reason },
+      hookSpecificOutput: {
+        hookEventName: 'PreToolUse',
+        permissionDecision: decision,
+        permissionDecisionReason: reason,
+      },
     }),
   );
   process.exit(0);
@@ -25,7 +29,7 @@ const decide = (decision, reason) => {
 /** The file's text after the tool call would run, or null if it cannot be computed. */
 function contentAfter(tool, input, before) {
   if (tool === 'Write') return input.content ?? '';
-  const edits = tool === 'MultiEdit' ? input.edits ?? [] : [input];
+  const edits = tool === 'MultiEdit' ? (input.edits ?? []) : [input];
   let text = before ?? '';
   for (const e of edits) {
     if (typeof e.old_string !== 'string' || typeof e.new_string !== 'string') return null;
@@ -104,7 +108,8 @@ process.stdin.on('end', async () => {
       const gated = [];
       for (const [id, status] of now) {
         const prev = was.get(id);
-        if (lib.AUTOMATABLE.has(status) && !lib.AUTOMATABLE.has(prev)) gated.push(`${id}: ${prev ?? 'new'} -> ${status}`);
+        if (lib.AUTOMATABLE.has(status) && !lib.AUTOMATABLE.has(prev))
+          gated.push(`${id}: ${prev ?? 'new'} -> ${status}`);
         if (status === 'Deprecated' && prev !== 'Deprecated') gated.push(`${id}: ${prev ?? 'new'} -> Deprecated`);
       }
       for (const [id, prev] of was) {
