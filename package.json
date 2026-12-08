@@ -13,6 +13,8 @@
     "cases:check": "node scripts/check-cases.mjs",
     "jira:sync": "node scripts/jira-sync.mjs reports",
     "jira:check": "node scripts/jira-check.mjs",
+    "jira:fetch": "node scripts/jira-fetch.mjs",
+    "jira:pending": "node scripts/jira-fetch.mjs --pending",
     "prepare": "git config core.hooksPath .githooks",
     "lint": "oxlint --type-aware --deny-warnings",
     "format": "prettier --write .",

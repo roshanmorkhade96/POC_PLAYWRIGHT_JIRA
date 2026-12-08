@@ -11,10 +11,11 @@ and Finish. Below is only what is specific to this command.
 ## 1. Capture the requirement (before Gate 1)
 - **File path** (`.md`, `.txt`, `.docx`, `.pdf`): read it. For `.docx` use the docx skill; for `.pdf` use the
   Read tool. If the file is outside `requirements/`, copy its text into `requirements/` (see below).
-- **Jira key** (pattern `[A-Z]+-\d+`): get the cloud ID with `getAccessibleAtlassianResources`, then
-  `getJiraIssue` (summary, description, acceptance criteria, linked issues). Write a snapshot of what you read
-  to `requirements/<KEY>-<slug>.md`, with the date and the Jira URL at the top, so cases trace to the exact
-  text they were written from.
+- **Jira key** (pattern `[A-Z]+-\d+`): run `node scripts/jira-fetch.mjs <KEY>`. It reads the ticket from the
+  project's own Jira site (`JIRA_*` in `.env`) and writes the snapshot `requirements/<KEY>-<slug>.md` (date and
+  Jira URL at the top) so cases trace to the exact text they were written from; then read that file. Use the
+  Atlassian MCP tools (`getAccessibleAtlassianResources`, `getJiraIssue`) only if the script reports missing
+  `JIRA_*` settings, and only when the MCP site is the project's Jira site.
 - **Free text**: save it as `requirements/REQ-<NN>-<slug>.md` (next free number).
 - Requirement ID for the cases: the Jira key, or `REQ-<NN>`.
 - Summarise the requirement for the user in 3–6 bullets. If it is too vague to test (no expected

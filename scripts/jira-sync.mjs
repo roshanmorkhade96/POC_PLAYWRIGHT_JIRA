@@ -106,6 +106,11 @@ const { stories, projects } = merge(files);
 if (!Object.keys(stories).length) console.log('jira-sync: no case is linked to a Jira key (Requirement: KAN-1)');
 const summary = ['## Jira sync', '', '| Story | Verdict | Action |', '|---|---|---|'];
 for (const [key, cases] of Object.entries(stories)) {
+  // A story none of whose cases ran (e.g. a checkout-only run for a cart story) is left alone: no comment.
+  if (Object.values(cases).every((c) => c.outcome === 'notRun')) {
+    console.log(`${key}: none of its cases ran -> skipped`);
+    continue;
+  }
   const v = verdict(cases);
   const target = v === 'PASS' ? PASS_STATUS : v === 'FAIL' ? FAIL_STATUS : '';
   const body = comment(cases, v, projects);
