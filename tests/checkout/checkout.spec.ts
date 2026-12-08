@@ -1,5 +1,5 @@
 import { test, expect } from '@fixtures';
-import { customer } from '@data/checkout';
+import { annaSchmidt, customer } from '@data/checkout';
 import { products } from '@data/products';
 
 test.describe('Checkout', () => {
@@ -36,7 +36,6 @@ test.describe('Checkout', () => {
   const required = [
     { id: 'CHK-02', field: 'First Name', info: { lastName: customer.lastName, postalCode: customer.postalCode } },
     { id: 'CHK-03', field: 'Last Name', info: { firstName: customer.firstName, postalCode: customer.postalCode } },
-    { id: 'CHK-04', field: 'Postal Code', info: { firstName: customer.firstName, lastName: customer.lastName } },
   ];
 
   for (const { id, field, info } of required) {
@@ -46,4 +45,57 @@ test.describe('Checkout', () => {
       await expect(checkoutInfoPage.errorMessage).toContainText(`${field} is required`);
     });
   }
+
+  const postalCodeError = 'Error: Postal Code is required';
+  const namesOnly = { firstName: annaSchmidt.firstName, lastName: annaSchmidt.lastName };
+
+  test('CHK-04 Postal Code is required', async ({ checkoutInfoPage }) => {
+    await checkoutInfoPage.submit(namesOnly);
+
+    await expect(checkoutInfoPage.errorMessage).toHaveText(postalCodeError);
+    await expect(checkoutInfoPage.dismissErrorButton).toBeVisible();
+    await checkoutInfoPage.expectLoaded();
+    await expect(checkoutInfoPage.title).toHaveText('Checkout: Your Information');
+  });
+
+  test('CHK-05 postal code error can be closed with the X button', async ({ checkoutInfoPage }) => {
+    await checkoutInfoPage.submit(namesOnly);
+    await expect(checkoutInfoPage.errorMessage).toHaveText(postalCodeError);
+
+    await checkoutInfoPage.dismissError();
+
+    await expect(checkoutInfoPage.errorMessage).toHaveCount(0);
+    await checkoutInfoPage.expectLoaded();
+    await expect(checkoutInfoPage.title).toHaveText('Checkout: Your Information');
+    await expect(checkoutInfoPage.firstNameInput).toHaveValue(annaSchmidt.firstName);
+    await expect(checkoutInfoPage.lastNameInput).toHaveValue(annaSchmidt.lastName);
+  });
+
+  test('CHK-06 continue works after the postal code error is fixed', async ({
+    checkoutInfoPage,
+    checkoutOverviewPage,
+  }) => {
+    await checkoutInfoPage.submit(namesOnly);
+    await expect(checkoutInfoPage.errorMessage).toHaveText(postalCodeError);
+
+    await checkoutInfoPage.submit({ postalCode: annaSchmidt.postalCode });
+
+    await checkoutOverviewPage.expectLoaded();
+    await expect(checkoutOverviewPage.title).toHaveText('Checkout: Overview');
+    await expect(checkoutOverviewPage.itemNames).toHaveText([products.backpack, products.fleeceJacket]);
+  });
+
+  test('CHK-07 continue works after closing the postal code error and entering a postal code', async ({
+    checkoutInfoPage,
+    checkoutOverviewPage,
+  }) => {
+    await checkoutInfoPage.submit(namesOnly);
+    await expect(checkoutInfoPage.errorMessage).toHaveText(postalCodeError);
+
+    await checkoutInfoPage.dismissError();
+    await checkoutInfoPage.submit({ postalCode: annaSchmidt.postalCode });
+
+    await checkoutOverviewPage.expectLoaded();
+    await expect(checkoutOverviewPage.title).toHaveText('Checkout: Overview');
+  });
 });

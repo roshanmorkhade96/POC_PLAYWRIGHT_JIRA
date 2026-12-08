@@ -62,13 +62,71 @@
 ### CHK-04 — Postal code is required
 - **Status:** Automated
 - **Priority:** Medium
-- **Requirement:** —
+- **Requirement:** KAN-3
 - **Automated in:** tests/checkout/checkout.spec.ts
-- **Approved:** baseline (existing test), 2026-12-04
+- **Approved:** roshanmorkhade96, 2026-12-08
 
 **Steps:**
-1. Leave the postal code empty; enter a first and last name.
+1. Enter the first name "Anna" and the last name "Schmidt". Leave the postal code empty.
 2. Click "Continue".
 
 **Expected:**
-- The error "Postal Code is required" is shown and checkout does not move on.
+- The error "Error: Postal Code is required" is shown below the fields, with an X button beside it.
+- Checkout does not move on: the page is still "Checkout: Your Information".
+
+---
+
+### CHK-05 — Postal code error can be closed with the X button
+- **Status:** Automated
+- **Priority:** Medium
+- **Requirement:** KAN-3
+- **Automated in:** tests/checkout/checkout.spec.ts
+- **Approved:** roshanmorkhade96, 2026-12-08
+
+**Steps:**
+1. Enter the first name "Anna" and the last name "Schmidt". Leave the postal code empty.
+2. Click "Continue". The error "Error: Postal Code is required" appears.
+3. Click the X button on the error.
+
+**Expected:**
+- The error message disappears and no error is shown.
+- The page is still "Checkout: Your Information".
+- The first name "Anna" and last name "Schmidt" are still filled in.
+
+---
+
+### CHK-06 — Continue works after the postal code error is fixed
+- **Status:** Automated
+- **Priority:** High
+- **Requirement:** KAN-3
+- **Automated in:** tests/checkout/checkout.spec.ts
+- **Approved:** roshanmorkhade96, 2026-12-08
+
+**Steps:**
+1. Enter the first name "Anna" and the last name "Schmidt". Leave the postal code empty.
+2. Click "Continue". The error "Error: Postal Code is required" appears.
+3. Enter the postal code "10115".
+4. Click "Continue".
+
+**Expected:**
+- The "Checkout: Overview" page opens.
+- The overview lists "Sauce Labs Backpack" and "Sauce Labs Fleece Jacket".
+
+---
+
+### CHK-07 — Continue works after closing the postal code error and entering a postal code
+- **Status:** Automated
+- **Priority:** Medium
+- **Requirement:** KAN-3
+- **Automated in:** tests/checkout/checkout.spec.ts
+- **Approved:** roshanmorkhade96, 2026-12-08
+
+**Steps:**
+1. Enter the first name "Anna" and the last name "Schmidt". Leave the postal code empty.
+2. Click "Continue". The error "Error: Postal Code is required" appears.
+3. Click the X button on the error.
+4. Enter the postal code "10115".
+5. Click "Continue".
+
+**Expected:**
+- The "Checkout: Overview" page opens.

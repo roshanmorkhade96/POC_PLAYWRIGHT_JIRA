@@ -9,3 +9,9 @@ export const customer: CustomerInfo = {
   lastName: 'Lovelace',
   postalCode: '10115',
 };
+
+export const annaSchmidt: CustomerInfo = {
+  firstName: 'Anna',
+  lastName: 'Schmidt',
+  postalCode: '10115',
+};

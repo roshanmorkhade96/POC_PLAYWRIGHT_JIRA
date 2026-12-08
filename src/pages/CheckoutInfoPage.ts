@@ -12,6 +12,7 @@ export class CheckoutInfoPage extends BasePage {
   readonly continueButton: Locator;
   readonly cancelButton: Locator;
   readonly errorMessage: Locator;
+  readonly dismissErrorButton: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -21,6 +22,7 @@ export class CheckoutInfoPage extends BasePage {
     this.continueButton = page.getByTestId('continue');
     this.cancelButton = page.getByTestId('cancel');
     this.errorMessage = page.getByTestId('error');
+    this.dismissErrorButton = page.getByTestId('error-button');
   }
 
   async fill(info: Partial<CustomerInfo>): Promise<void> {
@@ -32,5 +34,9 @@ export class CheckoutInfoPage extends BasePage {
   async submit(info: Partial<CustomerInfo>): Promise<void> {
     await this.fill(info);
     await this.continueButton.click();
+  }
+
+  async dismissError(): Promise<void> {
+    await this.dismissErrorButton.click();
   }
 }
