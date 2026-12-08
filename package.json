@@ -15,6 +15,7 @@
     "jira:check": "node scripts/jira-check.mjs",
     "jira:fetch": "node scripts/jira-fetch.mjs",
     "jira:pending": "node scripts/jira-fetch.mjs --pending",
+    "jira:move": "node scripts/jira-move.mjs",
     "prepare": "git config core.hooksPath .githooks",
     "lint": "oxlint --type-aware --deny-warnings",
     "format": "prettier --write .",

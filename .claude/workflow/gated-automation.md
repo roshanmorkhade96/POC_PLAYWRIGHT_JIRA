@@ -14,6 +14,20 @@ subagent's report as approval. A gate is passed only by the user's answer to tha
 2. If there are unstaged changes or untracked files **outside** what this run will touch, ask the user
    (AskUserQuestion) whether to stage them as the baseline (`git add -A`) or stop. Do not stage silently.
 3. Note today's date and the approver name: `git config user.name`, or "user" if unset.
+4. **Jira card** (only when the run has a Jira key): if you are on `main`, create the work branch
+   `git switch -c <key-lowercase>-<slug>` (e.g. `kan-5-reset-app-state`); the key in the branch name is what
+   moves the card later. Then `npm run jira:move -- "In Progress" <KEY>` (To Do → In Progress).
+
+## Jira board — who moves the card
+
+| Column      | Moved by                                                                    |
+| ----------- | --------------------------------------------------------------------------- |
+| To Do       | the person who creates the issue                                            |
+| In Progress | you, at Step 0 (`npm run jira:move`)                                        |
+| In Review   | `.github/workflows/jira-pr-status.yml` when the PR is opened (Gate 5)        |
+| Done        | `.github/workflows/jira-pr-status.yml` when the PR is merged (Gate 6), only |
+
+Never move a card to In Review or Done yourself, and never ask Jira to: those columns follow the PR.
 
 ## Gate 1 — Approve the plain-English test cases
 
@@ -87,6 +101,29 @@ plus open questions).
 1. Set every case that now has a passing (or deliberately `fixme`/`fail`) test to `Status: Automated` and
    fill `Automated in:`. The approval hook asks you to confirm this edit.
 2. `npm run typecheck` and `npm run cases:check` must pass.
-3. `git add` the accepted files so they become the new baseline. Do **not** commit unless the user asks.
+3. `git add` the accepted files so they become the new baseline.
 4. Report: requirement, cases (new / changed / retired, with IDs), spec files, page objects and locators
    added or changed, pass / fail / fixme counts, and anything still open.
+5. Without a Jira key, or when the user did not ask for a PR, stop here: do **not** commit unless the user
+   asks. Otherwise continue with Gate 5.
+
+## Gate 5 — Open the pull request (card → In Review)
+
+Needs the GitHub CLI (`gh auth status`); if it is missing, say so and stop after Finish.
+
+1. Show the user: branch name, the commit message you will use (`<KEY>: <summary>`), and `git diff --cached --stat`.
+2. AskUserQuestion — "Commit, push and open a pull request for <KEY>?": **Open PR** / **Not yet** (stop; the
+   work stays staged).
+3. On **Open PR**: `git commit`, `git push -u origin <branch>`, then
+   `gh pr create --base main --title "<KEY>: <summary>" --body <cases, specs, results>`. Opening the PR moves the
+   card to In Review (GitHub Action). Give the user the PR link.
+
+## Gate 6 — Merge the pull request (card → Done)
+
+1. `gh pr checks <number> --watch` until the checks finish. If any check fails, show which one and why
+   (`gh run view --log-failed`), fix it through the gates above, push, and wait again. Never merge red.
+2. AskUserQuestion — "All checks on PR #<number> passed. Merge it into main?": **Merge** / **Not yet** (stop;
+   the card stays In Review and the PR stays open).
+3. On **Merge**: `gh pr merge <number> --merge --delete-branch`, then `git switch main` and `git pull`.
+   The merge moves the card to Done (GitHub Action). This approval in the chat is the PR approval: never
+   merge without it, and never merge a PR the user did not ask you to open.
