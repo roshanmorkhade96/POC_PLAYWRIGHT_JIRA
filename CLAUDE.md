@@ -36,7 +36,9 @@ App under test: https://www.saucedemo.com (configurable via `BASE_URL` in `.env`
 - Changing or removing an **existing** locator in `src/pages/**` asks the user; adding new ones does not.
 - The healer only proposes fixes; the main thread applies them after approval.
 - The git index is the last approved state: review with `git diff`, accept with `git add`. Never commit
-  unless asked.
+  unless asked; for a Jira-key run, Gate 5 ("Open PR") is that ask and Gate 6 ("Merge") approves the merge.
+- Jira board: To Do → In Progress (Claude, at the start of `/new-requirement`) → In Review (PR opened) →
+  Done (PR merged, only). The last two are moved by `jira-pr-status.yml`; test runs only comment.
 
 ## Commands
 - `npm test` — all tests, all browsers · `npm run test:chromium` · `npm run test:ui` · `npm run report`
@@ -47,8 +49,11 @@ App under test: https://www.saucedemo.com (configurable via `BASE_URL` in `.env`
 - `npm run cases:check` — every test maps to an approved case; lists cases awaiting automation.
 - CI (`.github/workflows/`): `quality-gates.yml` runs only the gates on push/PR (its e2e job runs only when
   started manually); manual `runSmokeSuite`, `runByFeature`, `runspecifictest`, `cron-release-checker`. All runners call the reusable `_run-playwright.yml`.
+  `jira-pr-status.yml` moves the PR's Jira card (key from branch or title) to In Review on open, Done on merge.
+- `npm run jira:move -- "<status>" <KEY>` — move a card by hand.
 
 ## Agentic workflow (gated)
-- `/new-requirement <file | Jira key | text>` — requirement → cases (Gate 1) → plan (Gate 2) → code diff (Gate 3) → fixes (Gate 4).
+- `/new-requirement <file | Jira key | text>` — requirement → cases (Gate 1) → plan (Gate 2) → code diff (Gate 3) → fixes (Gate 4)
+  → open PR (Gate 5, card In Review) → merge after checks pass (Gate 6, card Done).
 - `/agentic-test <feature>` — same gates, cases come from exploring the live app.
 - `/heal-tests [spec | case ID]` — diagnose failures; each fix applied only after approval.

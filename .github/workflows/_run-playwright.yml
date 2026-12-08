@@ -137,7 +137,8 @@ jobs:
 
   # Merges every browser's reports/jira-results.json and updates the linked Jira stories.
   # Needs repo secrets JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN (callers pass `secrets: inherit`)
-  # and optional variables JIRA_PASS_STATUS (default Done) / JIRA_FAIL_STATUS (empty = comment only).
+  # and optional variables JIRA_PASS_STATUS / JIRA_FAIL_STATUS (empty = comment only; never Done: only a merged
+  # PR moves a card to Done, see jira-pr-status.yml).
   jira-sync:
     name: Update Jira
     needs: test

@@ -2,19 +2,19 @@
 // Input: reports/jira-results.json written by scripts/traceability-reporter.mjs (one per browser job in CI).
 // Usage: node scripts/jira-sync.mjs <folder or file>...   JIRA_DRY_RUN=1 prints instead of calling Jira.
 //
-// PASS    = every case for the story is Automated and passed in every browser -> JIRA_PASS_STATUS (default Done)
+// PASS    = every case for the story is Automated and passed in every browser -> JIRA_PASS_STATUS (empty = comment only)
 // FAIL    = any case failed or was flaky                                       -> JIRA_FAIL_STATUS (empty = comment only)
 // PARTIAL = some cases did not run, or are not automated yet                   -> comment only, card stays put
+// A test run never moves a card to Done: only merging its PR does (.github/workflows/jira-pr-status.yml).
 // Jira errors never fail the run: they become warnings in the log and the job summary.
 import fs from 'node:fs';
-import dotenv from 'dotenv';
 import path from 'node:path';
+import { jira, jiraConfigured, moveTo } from './jira-api.mjs';
 
-dotenv.config({ quiet: true }); // local runs: JIRA_* from .env (git-ignored); CI uses secrets
-
-const { JIRA_BASE_URL = '', JIRA_EMAIL, JIRA_API_TOKEN, GITHUB_STEP_SUMMARY } = process.env;
-const PASS_STATUS = process.env.JIRA_PASS_STATUS || 'Done';
-const FAIL_STATUS = process.env.JIRA_FAIL_STATUS ?? '';
+const { GITHUB_STEP_SUMMARY } = process.env;
+const onlyByMerge = (s) => (s.trim().toLowerCase() === 'done' ? '' : s.trim());
+const PASS_STATUS = onlyByMerge(process.env.JIRA_PASS_STATUS ?? '');
+const FAIL_STATUS = onlyByMerge(process.env.JIRA_FAIL_STATUS ?? '');
 const DRY_RUN = process.env.JIRA_DRY_RUN === '1';
 const RUN_URL = process.env.GITHUB_RUN_ID
   ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
@@ -55,27 +55,6 @@ function verdict(cases) {
   return 'PARTIAL';
 }
 
-async function jira(method, url, body) {
-  const auth = Buffer.from(`${JIRA_EMAIL}:${JIRA_API_TOKEN}`).toString('base64');
-  const res = await fetch(`${JIRA_BASE_URL.replace(/\/$/, '')}/rest/api/2${url}`, {
-    method,
-    headers: { Authorization: `Basic ${auth}`, Accept: 'application/json', 'Content-Type': 'application/json' },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  if (!res.ok) throw new Error(`${method} ${url} -> ${res.status} ${await res.text()}`);
-  return res.status === 204 ? null : res.json();
-}
-
-async function moveTo(key, target) {
-  const issue = await jira('GET', `/issue/${key}?fields=status`);
-  if (issue.fields.status.name.toLowerCase() === target.toLowerCase()) return `already "${target}"`;
-  const { transitions } = await jira('GET', `/issue/${key}/transitions`);
-  const t = transitions.find((x) => x.to.name.toLowerCase() === target.toLowerCase());
-  if (!t) return `no transition to "${target}" (available: ${transitions.map((x) => x.to.name).join(', ')})`;
-  await jira('POST', `/issue/${key}/transitions`, { transition: { id: t.id } });
-  return `moved to "${target}"`;
-}
-
 function comment(cases, v, projects) {
   const all = Object.entries(cases);
   const passed = all.filter(([, c]) => c.outcome === 'passed').length;
@@ -97,7 +76,7 @@ if (!files.length) {
   console.log('jira-sync: no jira-results.json found, nothing to do');
   process.exit(0);
 }
-if (!DRY_RUN && !(JIRA_BASE_URL && JIRA_EMAIL && JIRA_API_TOKEN)) {
+if (!DRY_RUN && !jiraConfigured) {
   console.log('::warning::jira-sync: JIRA_BASE_URL / JIRA_EMAIL / JIRA_API_TOKEN not set, skipping');
   process.exit(0);
 }

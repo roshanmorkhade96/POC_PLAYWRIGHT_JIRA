@@ -35,3 +35,7 @@ Automate only the cases approved at Gate 1 in this run (new ones, and re-approve
 tests must change). Follow Gate 2, Build, Gate 3, Gate 4 and Finish from the workflow file.
 
 For approved retirements (Deprecated cases), include deleting their tests in the Gate 2 plan.
+
+## 4. Jira key runs → Gates 5 and 6
+For a Jira key, Step 0 moves the card to In Progress, and after Finish run **Gate 5** (open the PR → In
+Review) and **Gate 6** (merge after green checks → Done) from the workflow file.
