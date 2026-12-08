@@ -20,6 +20,10 @@ on:
       test_env:
         description: 'TEST_ENV name: reads .env.<name> (leave empty for the default)'
         required: false
+      update_jira:
+        description: 'Comment on and move the Jira stories linked to the cases'
+        type: boolean
+        default: false
 
 run-name: Feature ${{ inputs.feature }} on ${{ inputs.project }}
 
@@ -29,6 +33,7 @@ permissions:
 jobs:
   feature:
     uses: ./.github/workflows/_run-playwright.yml
+    secrets: inherit
     with:
       projects: >-
         ${{ inputs.project == 'all' && '["chromium","firefox","webkit","mobile-chrome"]'
@@ -37,3 +42,4 @@ jobs:
       base_url: ${{ inputs.base_url }}
       test_env: ${{ inputs.test_env }}
       report_name: feature-${{ inputs.feature }}
+      jira_sync: ${{ inputs.update_jira }}

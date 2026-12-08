@@ -42,7 +42,7 @@
 ### CART-03 — Removing a product from the cart
 - **Status:** Automated
 - **Priority:** High
-- **Requirement:** —
+- **Requirement:** KAN-1
 - **Automated in:** tests/cart/cart.spec.ts
 - **Approved:** baseline (existing test), 2026-12-04
 

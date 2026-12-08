@@ -37,6 +37,10 @@ on:
         description: 'Prefix for the uploaded report artifacts'
         type: string
         default: 'reports'
+      jira_sync:
+        description: 'After the run, comment on and move the Jira stories linked to the cases (scripts/jira-sync.mjs)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -130,3 +134,31 @@ jobs:
             reports/
             test-results/
           retention-days: 14
+
+  # Merges every browser's reports/jira-results.json and updates the linked Jira stories.
+  # Needs repo secrets JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN (callers pass `secrets: inherit`)
+  # and optional variables JIRA_PASS_STATUS (default Done) / JIRA_FAIL_STATUS (empty = comment only).
+  jira-sync:
+    name: Update Jira
+    needs: test
+    # Also after failed tests (failures must reach Jira); not after a cancelled run.
+    if: ${{ !cancelled() && inputs.jira_sync }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ${{ inputs.report_name }}-*
+          path: all-reports
+      - name: Send results to Jira
+        run: node scripts/jira-sync.mjs all-reports
+        env:
+          JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          JIRA_PASS_STATUS: ${{ vars.JIRA_PASS_STATUS }}
+          JIRA_FAIL_STATUS: ${{ vars.JIRA_FAIL_STATUS }}

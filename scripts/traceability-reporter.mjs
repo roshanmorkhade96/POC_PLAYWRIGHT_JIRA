@@ -104,6 +104,23 @@ export default class TraceabilityReporter {
     const target = path.resolve(this.root, this.outputFile);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, out.join('\n'));
+    this.writeJiraResults(byId, runs, projects, result);
+  }
+
+  /** reports/jira-results.json: Jira key -> its cases with status and outcome; read by scripts/jira-sync.mjs. */
+  writeJiraResults(byId, runs, projects, result) {
+    const JIRA_KEY = /^[A-Z][A-Z0-9]+-\d+$/;
+    const requirements = {};
+    for (const c of byId.values()) {
+      if (!c.requirement || c.status === 'Draft' || c.status === 'Deprecated') continue;
+      const outcomes = runs.filter((t) => t.id === c.id).map((t) => t.outcome);
+      const entry = { title: c.title, status: c.status, outcome: outcomes.length ? combine(outcomes) : 'notRun' };
+      for (const key of c.requirement.split(/[,\s]+/).filter((k) => JIRA_KEY.test(k))) {
+        (requirements[key] ??= { cases: {} }).cases[c.id] = entry;
+      }
+    }
+    const file = path.resolve(this.root, path.dirname(this.outputFile), 'jira-results.json');
+    fs.writeFileSync(file, JSON.stringify({ projects, runStatus: result.status, requirements }, null, 2));
   }
 
   printsToStdio() {

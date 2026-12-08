@@ -11,6 +11,8 @@
     "typecheck": "tsc --noEmit",
     "agents:init": "playwright init-agents --loop=claude --project chromium",
     "cases:check": "node scripts/check-cases.mjs",
+    "jira:sync": "node scripts/jira-sync.mjs reports",
+    "jira:check": "node scripts/jira-check.mjs",
     "prepare": "git config core.hooksPath .githooks",
     "lint": "oxlint --type-aware --deny-warnings",
     "format": "prettier --write .",
