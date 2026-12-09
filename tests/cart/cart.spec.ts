@@ -28,4 +28,16 @@ test.describe('Cart', () => {
     await expect(cartPage.itemNames).toHaveText([products.bikeLight]);
     await expect(cartPage.header.cartBadge).toHaveText('1');
   });
+
+  test('CART-04 reset app state clears the cart', async ({ loggedIn, cartPage }) => {
+    await loggedIn.addToCart(products.backpack);
+    await expect(loggedIn.header.cartBadge).toHaveText('1');
+
+    await loggedIn.header.resetAppState();
+    await expect(loggedIn.header.cartBadge).toBeHidden();
+
+    await loggedIn.header.openCart();
+    await cartPage.expectLoaded();
+    await expect(cartPage.items).toHaveCount(0);
+  });
 });

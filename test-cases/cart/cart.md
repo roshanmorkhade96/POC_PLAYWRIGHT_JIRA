@@ -54,3 +54,26 @@
 **Expected:**
 - Only "Sauce Labs Bike Light" is left in the cart.
 - The cart icon shows 1.
+
+---
+
+### CART-04 — Reset App State clears the cart
+- **Status:** Automated
+- **Priority:** Medium
+- **Requirement:** KAN-5
+- **Automated in:** tests/cart/cart.spec.ts
+- **Approved:** roshanmorkhade96, 2026-12-08
+
+**Starting point:** Logged in as the standard user, on the Products page, with an empty cart.
+
+**Steps:**
+1. Click "Add to cart" on "Sauce Labs Backpack".
+2. Check that the cart icon in the header shows the number 1.
+3. Open the side menu (the menu button at the top left).
+4. Click "Reset App State".
+5. Click the cart icon.
+
+**Expected:**
+- After step 2, the cart icon shows 1.
+- After step 4, the cart icon no longer shows a number.
+- After step 5, the cart page ("Your Cart") opens and lists no products.
