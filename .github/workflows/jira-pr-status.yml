@@ -4,6 +4,7 @@
 #   PR closed without merging               -> nothing
 # The card is found from the Jira key in the branch name (kan-5-...) or the PR title (KAN-5: ...).
 # Needs repo secrets JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN; optional variable JIRA_PROJECT (default KAN).
+# Missing secrets fail the job (red X), so a setup problem cannot pass unnoticed; Jira API errors only warn.
 name: Jira status from PR
 
 on:
@@ -27,6 +28,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check Jira secrets
+        run: |
+          missing=""
+          for name in JIRA_BASE_URL JIRA_EMAIL JIRA_API_TOKEN; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Repo secrets not set:$missing. Add them under Settings > Secrets and variables > Actions, then re-run this job."
+            exit 1
+          fi
+        env:
+          JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
       - name: Move card
         run: node scripts/jira-move.mjs "$TARGET" "$BRANCH" "$TITLE"
         env:
