@@ -42,7 +42,10 @@ test.describe('Checkout', () => {
     test(`${id} ${field} is required`, async ({ checkoutInfoPage }) => {
       await checkoutInfoPage.submit(info);
 
-      await expect(checkoutInfoPage.errorMessage).toContainText(`${field} is required`);
+      await expect(checkoutInfoPage.errorMessage).toHaveText(`Error: ${field} is required`);
+      await expect(checkoutInfoPage.dismissErrorButton).toBeVisible();
+      await checkoutInfoPage.expectLoaded();
+      await expect(checkoutInfoPage.title).toHaveText('Checkout: Your Information');
     });
   }
 

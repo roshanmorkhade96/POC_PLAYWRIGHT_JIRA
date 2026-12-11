@@ -30,32 +30,34 @@
 ### CHK-02 — First name is required
 - **Status:** Automated
 - **Priority:** Medium
-- **Requirement:** —
+- **Requirement:** KAN-6
 - **Automated in:** tests/checkout/checkout.spec.ts
-- **Approved:** baseline (existing test), 2026-12-04
+- **Approved:** roshanmorkhade96, 2026-12-11
 
 **Steps:**
 1. Leave the first name empty; enter a last name and postal code.
 2. Click "Continue".
 
 **Expected:**
-- The error "First Name is required" is shown and checkout does not move on.
+- The error "Error: First Name is required" is shown below the fields, with an X button beside it.
+- Checkout does not move on: the page is still "Checkout: Your Information".
 
 ---
 
 ### CHK-03 — Last name is required
 - **Status:** Automated
 - **Priority:** Medium
-- **Requirement:** —
+- **Requirement:** KAN-6
 - **Automated in:** tests/checkout/checkout.spec.ts
-- **Approved:** baseline (existing test), 2026-12-04
+- **Approved:** roshanmorkhade96, 2026-12-11
 
 **Steps:**
 1. Leave the last name empty; enter a first name and postal code.
 2. Click "Continue".
 
 **Expected:**
-- The error "Last Name is required" is shown and checkout does not move on.
+- The error "Error: Last Name is required" is shown below the fields, with an X button beside it.
+- Checkout does not move on: the page is still "Checkout: Your Information".
 
 ---
 
